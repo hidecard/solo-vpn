@@ -1,0 +1,36 @@
+name: extract-fix1101
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/extract-fix1101.yml"]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify, extract and push fix
+        run: |
+          set -euo pipefail
+          echo "8a69ff3ec1284b461856e597715cb93292c6ecbd5484b2ae03e813f144333d6c  .staging-fix1101/solo-vpn-fix1101.tgz" | sha256sum -c -
+          tar -tzf .staging-fix1101/solo-vpn-fix1101.tgz | sed 's|^\./||' | grep -v '/$' | grep -v '^$' | sort > /tmp/list.txt
+          cat /tmp/list.txt
+          printf '%s\n' 'server/src/worker.js' 'server/worker-bundle.js' 'server/wrangler.toml' | sort > /tmp/expected.txt
+          diff -u /tmp/expected.txt /tmp/list.txt
+          tar -xzf .staging-fix1101/solo-vpn-fix1101.tgz
+          rm -rf .staging-fix1101 .github/workflows/extract-fix1101.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --name-only | sort > /tmp/changed.txt
+          cat /tmp/changed.txt
+          printf '%s\n' '.github/workflows/extract-fix1101.yml' '.staging-fix1101/solo-vpn-fix1101.tgz' 'server/src/worker.js' 'server/worker-bundle.js' 'server/wrangler.toml' | sort > /tmp/allowed.txt
+          comm -23 /tmp/changed.txt /tmp/allowed.txt > /tmp/unexpected.txt
+          test ! -s /tmp/unexpected.txt
+          grep -qx '.staging-fix1101/solo-vpn-fix1101.tgz' /tmp/changed.txt
+          grep -qx '.github/workflows/extract-fix1101.yml' /tmp/changed.txt
+          git commit -m 'fix(server): catch fetch errors, enable observability logs'
+          git push origin HEAD:main
