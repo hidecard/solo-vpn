@@ -1,0 +1,43 @@
+name: extract-fix1101c
+on:
+  push:
+    paths:
+      - '.github/workflows/extract-fix1101c.yml'
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify, extract, clean up and push
+        run: |
+          set -euo pipefail
+          if [ ! -f solo-vpn-fix1101c.tgz ]; then
+            echo "Tarball already removed; nothing to do."
+            exit 0
+          fi
+          echo "3220202b39ef4a078800082e3596e2dd28e186fe7fea55a6be93315ac14102e0  solo-vpn-fix1101c.tgz" | sha256sum -c -
+          tar -tzf solo-vpn-fix1101c.tgz | sed 's|^\./||' | grep -v '/$' | sort > /tmp/files.txt
+          cat /tmp/files.txt
+          printf '%s\n' 'server/src/worker.js' 'server/worker-bundle.js' | sort > /tmp/expected.txt
+          diff -u /tmp/expected.txt /tmp/files.txt
+          tar -xzf solo-vpn-fix1101c.tgz
+          rm solo-vpn-fix1101c.tgz .github/workflows/extract-fix1101c.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --name-only | sort > /tmp/staged.txt
+          cat /tmp/staged.txt
+          printf '%s\n' '.github/workflows/extract-fix1101c.yml' 'server/src/worker.js' 'server/worker-bundle.js' 'solo-vpn-fix1101c.tgz' | sort > /tmp/allowed.txt
+          comm -23 /tmp/staged.txt /tmp/allowed.txt > /tmp/unexpected.txt
+          if [ -s /tmp/unexpected.txt ]; then
+            echo "Unexpected staged files:"
+            cat /tmp/unexpected.txt
+            exit 1
+          fi
+          git commit -m "fix(server): static cloudflare:sockets import, /healthz — cleanup final tree"
+          git push origin HEAD:main
