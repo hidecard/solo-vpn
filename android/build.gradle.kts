@@ -2,6 +2,10 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // flutter_sing_box's sing-box libbox
+        // (com.github.singbox-libbox:libbox-android) is hosted on JitPack,
+        // as in the plugin's example app android/build.gradle.kts.
+        maven("https://jitpack.io")
     }
 }
 
