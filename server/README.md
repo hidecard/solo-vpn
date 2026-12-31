@@ -1,4 +1,6 @@
 # Solo VPN — Server (Cloudflare Worker)
+Production deploy: Cloudflare Workers Builds from main (root directory: server, deploy command: npx wrangler deploy).
+
 
 A personal VPN server that runs on your own Cloudflare Worker. It speaks
 **VLESS over WebSocket** and **Trojan over WebSocket** on the same endpoint,
