@@ -1,0 +1,33 @@
+name: extract-fix1101b
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/extract-fix1101b.yml'
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify and extract fix1101b
+        run: |
+          set -euo pipefail
+          echo "e432c4bf8636ea2008991569a4feae2d41cef103ae5051d826e927fd9bfb606a  solo-vpn-fix1101b.tgz" | sha256sum -c -
+          files="$(tar -tzf solo-vpn-fix1101b.tgz | sed 's#^\./##' | grep -v '/$' | sort)"
+          echo "$files"
+          expected="$(printf '%s\n' 'server/src/worker.js' 'server/worker-bundle.js' 'server/wrangler.toml' | sort)"
+          test "$files" = "$expected"
+          tar -xzf solo-vpn-fix1101b.tgz
+          rm solo-vpn-fix1101b.tgz .github/workflows/extract-fix1101b.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --name-status
+          git commit -m "fix(server): lazy-load handler, compatibility_date 2025-06-01 — cleanup final tree"
+          git push origin HEAD:main
