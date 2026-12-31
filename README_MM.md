@@ -134,7 +134,7 @@ Android application ID: `net.arkaryan.solo_vpn`
 လိုအပ်ချက်များ:
 
 - **Flutter >= 3.44.0 / Dart ^3.12.0** (`flutter_sing_box` 4.4.0 က လိုအပ်တာ)။ Latest stable Flutter သုံးပါ။
-- Android: Android SDK + JDK 17။ Windows: C++ desktop workload ပါတဲ့ Visual Studio။ macOS: Xcode (deployment target 13.0)။
+- Android: Android SDK + JDK 17။ Windows: C++ desktop workload ပါတဲ့ Visual Studio။ macOS 13+ (Ventura နှင့်အထက်): Xcode (deployment target 13.0 — `flutter_sing_box` က လိုအပ်တာ)။
 
 ```bash
 git clone <this-repo>

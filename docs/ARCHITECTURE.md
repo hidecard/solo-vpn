@@ -107,6 +107,41 @@ only the wrapper changes.
 > Windows and macOS hardware, the wrapper should defensively stop the core
 > before applying a new config and start it again afterwards.
 
+## macOS: what CI builds vs what signing must add
+
+Minimum macOS is **13.0 (Ventura)** — `flutter_sing_box` 4.4.0 declares
+`.macOS(.v13)` in its Swift Package (`platform :osx, '13.0'` in its
+fallback podspec), so `MACOSX_DEPLOYMENT_TARGET = 13.0` is set for every
+configuration in `macos/Runner.xcodeproj/project.pbxproj`. There is no
+`macos/Podfile`: this project uses Swift Package Manager, and the
+`macos/Flutter/*.xcconfig` files set no deployment target of their own.
+That 13.0 target is the only macOS change the unsigned CI build needs;
+the plugin falls back to the Documents directory when unsigned, so the
+app builds and launches, but the VPN cannot start.
+
+Making the macOS VPN actually run is owner/signing-gated and not done
+yet — `macos/` currently contains only the `Runner` app target (plus
+tests), no tunnel extension. A signed build additionally needs, in
+Xcode with the owner's Apple Developer team:
+
+1. A **PacketTunnel NetworkExtension target** embedded in the app
+   (the plugin drives it via `NETunnelProviderManager` and expects the
+   extension to run Libbox and expose `<AppGroup>/command.sock`).
+2. **Entitlements** on app + extension: NetworkExtension
+   (`packet-tunnel-provider`) and an **App Group**
+   (`<TeamID>.net.arkaryan.soloVpn`) shared by both, so config, logs
+   and `effective_ports.json` live in the shared container. The current
+   `macos/Runner/*.entitlements` only carry the App Sandbox defaults.
+3. **Info.plist keys the plugin reads** (with fallbacks if absent):
+   `BaseBundleIdentifier`, `PacketTunnelBundleIdentifier`
+   (default `<base>.PacketTunnel`), `AppTeamIdentifier`, and
+   `AppGroupIdentifier` (default `<TeamID>.<base>`).
+4. Real code signing / provisioning for both targets — ad-hoc or
+   unsigned builds cannot register a VPN configuration.
+
+Until that is set up, treat macOS as build-verified only; Android and
+Windows are the runnable platforms.
+
 ## Security model
 
 - **Credentials are the whole access control.** The Worker accepts VLESS

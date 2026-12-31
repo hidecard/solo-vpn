@@ -134,7 +134,7 @@ Full step-by-step guide in Burmese: **[docs/DEPLOY_MM.md](docs/DEPLOY_MM.md)**. 
 Requirements:
 
 - **Flutter >= 3.44.0 / Dart ^3.12.0** (required by `flutter_sing_box` 4.4.0). Use the latest stable Flutter.
-- Android: Android SDK + JDK 17. Windows: Visual Studio with C++ desktop workload. macOS: Xcode (deployment target 13.0).
+- Android: Android SDK + JDK 17. Windows: Visual Studio with C++ desktop workload. macOS 13+ (Ventura or later): Xcode (deployment target 13.0, required by `flutter_sing_box`).
 
 ```bash
 git clone <this-repo>
