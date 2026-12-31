@@ -28,6 +28,11 @@ jobs:
           echo "6cadaf43f413709351a4c118dba57f4cf4b6559f06d0d1ffd955bc11cf11df97  solo-vpn-upload.tgz" | sha256sum -c -
           tar -xzf solo-vpn-upload.tgz -C .
           rm -f solo-vpn-upload.tgz
+          mkdir -p .github/workflow-staging
+          for f in .github/workflows/ci.yml .github/workflows/release.yml; do
+            if [ -f "$f" ]; then mv "$f" .github/workflow-staging/; fi
+          done
+          ls -la .github/workflows .github/workflow-staging
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
