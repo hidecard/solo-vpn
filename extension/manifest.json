@@ -1,0 +1,36 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "Solo VPN"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "description": "Route Chrome through your Solo VPN desktop app (SOCKS5 127.0.0.1:2080), or connect directly to HTTP/SOCKS5 proxy nodes from your own subscription. Burmese first, English included.",
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "Solo VPN",
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "options_page": "options.html",
+  "permissions": [
+    "proxy",
+    "storage",
+    "alarms"
+  ],
+  "version": "0.1.0"
+}

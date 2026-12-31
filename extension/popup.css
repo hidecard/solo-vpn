@@ -1,0 +1,155 @@
+/* Solo VPN popup — dark follows the system (prefers-color-scheme). */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --surface: #f4f6f5;
+  --text: #17201d;
+  --muted: #5b6b66;
+  --border: #d9e2de;
+  --accent: #0f766e;
+  --accent-text: #ffffff;
+  --error: #b42318;
+  --badge-direct-bg: #e0f2f1;
+  --badge-direct-text: #0f5f58;
+  --badge-desktop-bg: #e8edf5;
+  --badge-desktop-text: #33507d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141a18;
+    --surface: #1e2623;
+    --text: #e8efec;
+    --muted: #9db0a8;
+    --border: #2e3a36;
+    --accent: #14b8a6;
+    --accent-text: #06231f;
+    --error: #f97066;
+    --badge-direct-bg: #0b3532;
+    --badge-direct-text: #5eead4;
+    --badge-desktop-bg: #22304d;
+    --badge-desktop-text: #a9c3f0;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 360px;
+  max-height: 600px;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 system-ui, "Segoe UI", "Noto Sans Myanmar", sans-serif;
+  padding: 12px;
+}
+.topbar { display: flex; align-items: center; gap: 8px; }
+.topbar h1 { font-size: 17px; margin: 0; }
+.spacer { flex: 1; }
+.logo { border-radius: 6px; }
+
+button { font: inherit; cursor: pointer; }
+.primary-btn {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  padding: 10px 14px;
+}
+.primary-btn:disabled { opacity: 0.55; cursor: default; }
+.primary-btn.small { width: auto; min-height: 40px; }
+.ghost-btn {
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 6px 12px;
+}
+.icon-btn {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.status-card {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.status-row { display: flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.dot-on { background: var(--accent); }
+.dot-off { background: var(--muted); }
+.dot-warn { background: #d97706; }
+.muted { color: var(--muted); font-size: 12.5px; margin: 6px 0; }
+.error-text { color: var(--error); font-size: 13px; margin: 8px 0; }
+.confirm-box { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.confirm-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+.nodes-section { margin-top: 12px; }
+#search {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 8px 10px;
+  font: inherit;
+}
+.node-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.node-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  background: var(--bg);
+}
+.node-item.selected { border-color: var(--accent); outline: 1px solid var(--accent); }
+.node-main { flex: 1; min-width: 0; }
+.node-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node-sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.badge-direct { background: var(--badge-direct-bg); color: var(--badge-direct-text); }
+.badge-desktop { background: var(--badge-desktop-bg); color: var(--badge-desktop-text); }
+.node-actions { display: flex; gap: 4px; flex: none; }
+.node-actions button {
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 8px;
+  background: transparent; color: var(--muted);
+}
+.node-actions button:hover { background: var(--surface); color: var(--text); }
+.node-actions button.fav-on { color: #d97706; }
+
+.import-box { margin-top: 10px; }
+.import-box summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+#import-text {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 8px;
+  font: 12px/1.4 ui-monospace, Consolas, monospace;
+  margin-bottom: 8px;
+}
+.help { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }

@@ -1,0 +1,1 @@
+{"description":"Solo VPN — personal VLESS/Trojan over WebSocket server for Cloudflare Workers","engines":{"node":">=20"},"name":"solo-vpn-server","private":true,"scripts":{"deploy":"npx wrangler deploy","dev":"npx wrangler dev","tail":"npx wrangler tail","test":"node --test"},"type":"module","version":"0.1.0"}

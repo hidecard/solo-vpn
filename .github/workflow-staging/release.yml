@@ -1,0 +1,142 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+# Solo VPN needs Flutter >= 3.44.0 / Dart ^3.12.0 (flutter_sing_box 4.4.0),
+# so releases always use the latest stable channel with no version pin.
+# Builds are unsigned (personal use). The Cloudflare Worker server is
+# deployed separately by the owner — it is not part of this release.
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Flutter (latest stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: flutter pub get
+        run: flutter pub get
+      - name: Build release APK (unsigned/debug-signed)
+        run: flutter build apk --release
+      - name: Rename APK with version
+        run: cp build/app/outputs/flutter-apk/app-release.apk "solo-vpn-${GITHUB_REF_NAME}-android.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: solo-vpn-*-android.apk
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter (latest stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: flutter pub get
+        run: flutter pub get
+      - name: Build Windows release
+        run: flutter build windows --release
+      - name: Zip Windows build
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "solo-vpn-$env:GITHUB_REF_NAME-windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: solo-vpn-*-windows.zip
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS (unsigned, owner-gated VPN)
+    runs-on: macos-latest
+    # NOTE (owner-gated): macOS VPN needs NetworkExtension + App Group
+    # entitlements and code signing. This unsigned build may fail, or the
+    # VPN may not run, until the owner sets that up. continue-on-error so
+    # a macOS failure never blocks the Android/Windows release.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter (latest stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: flutter pub get
+        run: flutter pub get
+      - name: Build macOS release (unsigned)
+        run: flutter build macos --release
+      - name: Zip macOS build
+        run: |
+          cd build/macos/Build/Products/Release
+          zip -r "$GITHUB_WORKSPACE/solo-vpn-${GITHUB_REF_NAME}-macos.zip" *.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: solo-vpn-*-macos.zip
+          if-no-files-found: warn
+
+  release:
+    name: Publish GitHub release
+    runs-on: ubuntu-latest
+    needs: [build-android, build-windows, build-macos]
+    # Run even if the (continue-on-error) macOS job failed, as long as
+    # Android and Windows succeeded.
+    if: ${{ !cancelled() && needs.build-android.result == 'success' && needs.build-windows.result == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        working-directory: artifacts
+        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          body: |
+            ## Solo VPN ${{ github.ref_name }}
+
+            Personal VPN client + your own Cloudflare Worker server.
+            Free and open source (GPL-3.0), for personal use.
+
+            ### Downloads
+            - **Android**: `solo-vpn-${{ github.ref_name }}-android.apk`
+            - **Windows**: `solo-vpn-${{ github.ref_name }}-windows.zip`
+            - **macOS**: `solo-vpn-${{ github.ref_name }}-macos.zip` (if present)
+            - `SHA256SUMS` — verify downloads with `sha256sum -c SHA256SUMS`
+
+            ### Honest notes
+            - Builds are **unsigned** (Android is debug-signed). Windows/macOS
+              may show an unknown-developer warning on first run.
+            - macOS VPN needs NetworkExtension/App Group entitlements and
+              signing by the owner; the unsigned macOS build may not run
+              the VPN yet.
+            - The **server is deployed separately**: deploy the Cloudflare
+              Worker in `server/` to your own Cloudflare account and set
+              your own secrets (see `docs/DEPLOY_MM.md`), then paste your
+              subscription link into the app. No server or account is
+              included in this release.
+            - Keep your subscription link and UUID private — anyone with
+              them can use your Worker.

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solo VPN — Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <img class="logo" src="icons/icon48.png" alt="" width="36" height="36">
+      <h1 id="title">Solo VPN — Options</h1>
+    </header>
+
+    <p id="honest-limit" class="muted card"></p>
+
+    <section class="card">
+      <h2 id="subs-heading"></h2>
+      <ul id="sub-list" class="sub-list"></ul>
+      <div class="form-row">
+        <label>
+          <span id="sub-name-label"></span>
+          <input id="sub-name" type="text" autocomplete="off">
+        </label>
+        <label class="grow">
+          <span id="sub-url-label"></span>
+          <input id="sub-url" type="url" autocomplete="off" spellcheck="false"
+                 placeholder="https://your-worker.example/sub/…">
+        </label>
+        <button id="add-sub" class="primary-btn" type="button"></button>
+      </div>
+      <p id="sub-result" class="muted" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2 id="manual-heading"></h2>
+      <p id="manual-count" class="muted"></p>
+      <button id="clear-manual" class="ghost-btn" type="button"></button>
+    </section>
+
+    <section class="card">
+      <div class="form-row">
+        <label>
+          <span id="language-label"></span>
+          <select id="language">
+            <option value="my">မြန်မာ</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label>
+          <span id="auto-update-label"></span>
+          <select id="auto-update">
+            <option value="0"></option>
+            <option value="6"></option>
+            <option value="12"></option>
+            <option value="24"></option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>
+          <span id="local-port-label"></span>
+          <input id="local-port" type="number" min="1" max="65535" step="1">
+          <small id="local-port-help" class="muted"></small>
+        </label>
+        <label class="grow">
+          <span id="health-url-label"></span>
+          <input id="health-url" type="url" spellcheck="false">
+          <small id="health-url-help" class="muted"></small>
+        </label>
+      </div>
+      <label class="block">
+        <span id="extra-bypass-label"></span>
+        <textarea id="extra-bypass" rows="4" spellcheck="false"
+                  placeholder="example.com&#10;*.example.org"></textarea>
+        <small id="extra-bypass-help" class="muted"></small>
+      </label>
+      <div class="form-row">
+        <button id="save" class="primary-btn" type="button"></button>
+        <span id="save-result" class="muted" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

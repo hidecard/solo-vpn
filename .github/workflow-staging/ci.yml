@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Solo VPN needs Flutter >= 3.44.0 / Dart ^3.12.0 (flutter_sing_box 4.4.0),
+# so CI always uses the latest stable channel with no version pin.
+
+jobs:
+  logic-tests:
+    name: Logic package tests (Dart)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter (latest stable, includes Dart)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: dart pub get
+        working-directory: packages/solo_vpn_logic
+        run: dart pub get
+      - name: dart test
+        working-directory: packages/solo_vpn_logic
+        run: dart test
+
+  analyze-test:
+    name: Analyze + app tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter (latest stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+      - name: flutter pub get
+        run: flutter pub get
+      - name: flutter analyze
+        run: flutter analyze --no-fatal-infos
+      - name: flutter test
+        run: flutter test
+
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Flutter (latest stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+      - name: flutter pub get
+        run: flutter pub get
+      - name: Build release APK (unsigned/debug-signed)
+        run: flutter build apk --release
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-vpn-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter (latest stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~\AppData\Local\Pub\Cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+      - name: flutter pub get
+        run: flutter pub get
+      - name: Build Windows release
+        run: flutter build windows --release
+      - name: Zip Windows build
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath solo-vpn-windows.zip
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-vpn-windows
+          path: solo-vpn-windows.zip
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS (unsigned, owner-gated VPN)
+    runs-on: macos-latest
+    # NOTE (owner-gated): the macOS VPN needs a NetworkExtension target with
+    # App Group entitlements and proper code signing (deployment target
+    # 13.0). An unsigned CI build may fail to build, or build fine but the
+    # VPN itself will not run until signing/entitlements are set up by the
+    # owner. continue-on-error keeps this job visible without blocking the
+    # other, meaningful jobs.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter (latest stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+      - name: flutter pub get
+        run: flutter pub get
+      - name: Build macOS release (unsigned)
+        run: flutter build macos --release
+      - name: Zip macOS build
+        run: |
+          cd build/macos/Build/Products/Release
+          zip -r "$GITHUB_WORKSPACE/solo-vpn-macos.zip" *.app
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-vpn-macos
+          path: solo-vpn-macos.zip
+          if-no-files-found: warn
+
+  server-tests:
+    name: Server tests (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run server tests
+        working-directory: server
+        run: node --test

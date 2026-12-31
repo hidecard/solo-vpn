@@ -1,0 +1,1 @@
+{"description":"Solo VPN Chrome extension. No build step: load unpacked. This package.json only exists so Node treats lib/*.js as ES modules for tests.","name":"solo-vpn-extension","private":true,"scripts":{"test":"node --test"},"type":"module","version":"0.1.0"}

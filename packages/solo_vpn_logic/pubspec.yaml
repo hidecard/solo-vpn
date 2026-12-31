@@ -1,0 +1,8 @@
+name: solo_vpn_logic
+description: Pure-Dart subscription parsing and sing-box config generation for Solo VPN.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.9.0
+dev_dependencies:
+  test: ^1.25.0

@@ -1,0 +1,18 @@
+# Copy this file to ".dev.vars" for local `wrangler dev` runs.
+# Every value below is an EXAMPLE placeholder — replace all of them
+# with your own secrets and never commit the real .dev.vars file.
+
+# EXAMPLE ONLY — generate your own UUID (see README.md).
+UUID=11111111-2222-4333-8444-555555555555
+# EXAMPLE ONLY — a long random token for the subscription URL.
+SUB_TOKEN=example-sub-token-change-me
+# EXAMPLE ONLY — optional; leave unset to disable Trojan.
+TROJAN_PASSWORD=example-trojan-password-change-me
+# Optional fallback relay, host or host:port. EXAMPLE only.
+# PROXY_IP=203.0.113.20
+# Optional comma-separated preferred hosts/IPs for subscriptions.
+# PREFERRED_HOSTS=example.com,203.0.113.10
+# Optional comma-separated ports for subscriptions.
+# PORTS=443,8443,2053,2083,2087,2096
+# Optional WebSocket path (default "/").
+# WS_PATH=/
