@@ -1,8 +1,19 @@
-// src/worker.js
-import { connect } from "cloudflare:sockets";
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
 
 // src/dns.js
-var DOH_ENDPOINT = "https://cloudflare-dns.com/dns-query";
 async function forwardDnsQuery(query, fetchImpl = fetch) {
   const response = await fetchImpl(DOH_ENDPOINT, {
     method: "POST",
@@ -17,10 +28,14 @@ async function forwardDnsQuery(query, fetchImpl = fetch) {
   }
   return new Uint8Array(await response.arrayBuffer());
 }
+var DOH_ENDPOINT;
+var init_dns = __esm({
+  "src/dns.js"() {
+    DOH_ENDPOINT = "https://cloudflare-dns.com/dns-query";
+  }
+});
 
 // src/util.js
-var textEncoder = new TextEncoder();
-var textDecoder = new TextDecoder();
 function encodeText(value) {
   return textEncoder.encode(value);
 }
@@ -71,7 +86,6 @@ function encodeBase64Text(value) {
   }
   return btoa(binary);
 }
-var UUID_PATTERN = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 function isValidUuid(value) {
   return typeof value === "string" && UUID_PATTERN.test(value.trim());
 }
@@ -152,6 +166,14 @@ function parseAddress(bytes, offset, scheme) {
 function escapeHtml(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+var textEncoder, textDecoder, UUID_PATTERN;
+var init_util = __esm({
+  "src/util.js"() {
+    textEncoder = new TextEncoder();
+    textDecoder = new TextDecoder();
+    UUID_PATTERN = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  }
+});
 
 // src/page.js
 function subscriptionSection(links) {
@@ -167,15 +189,6 @@ ${rows}
     <p class="warn">Keep these links private \u2014 anyone who has one can use this server.<br>
     \u1012\u102E\u101C\u1004\u1037\u103A\u1001\u103A\u1010\u103D\u1031\u1000\u102D\u102F \u101C\u103B\u103E\u102D\u102F\u1037\u101D\u103E\u1000\u103A\u1011\u102C\u1038\u1015\u102B \u2014 \u101B\u1010\u1032\u1037\u101E\u1030\u1010\u102D\u102F\u1004\u103A\u1038 \u1012\u102E server \u1000\u102D\u102F \u101E\u102F\u1036\u1038\u1014\u102D\u102F\u1004\u103A\u1015\u102B\u1010\u101A\u103A\u104B</p>`;
 }
-var OWNER_HINT = `    <p>This is a personal Solo VPN server. It is running.<br>
-    \u1012\u102B\u1000 \u1000\u102D\u102F\u101A\u103A\u1015\u102D\u102F\u1004\u103A Solo VPN server \u1010\u1005\u103A\u1001\u102F\u1015\u102B\u104B \u1021\u101C\u102F\u1015\u103A\u101C\u102F\u1015\u103A\u1014\u1031\u1015\u102B\u1010\u101A\u103A\u104B</p>
-    <p>If you are the owner, open this page again with your subscription
-    token added (<code>/?token=YOUR_TOKEN</code>) to see your subscription
-    links. The token is the <code>SUB_TOKEN</code> secret you set when
-    deploying.<br>
-    \u1015\u102D\u102F\u1004\u103A\u101B\u103E\u1004\u103A\u1016\u103C\u1005\u103A\u101B\u1004\u103A subscription \u101C\u1004\u1037\u103A\u1001\u103A\u1010\u103D\u1031 \u1019\u103C\u1004\u103A\u101B\u1016\u102D\u102F\u1037 \u1012\u102E\u1005\u102C\u1019\u103B\u1000\u103A\u1014\u103E\u102C\u1000\u102D\u102F token \u1011\u100A\u1037\u103A\u1015\u103C\u102E\u1038
-    (<code>/?token=YOUR_TOKEN</code>) \u1015\u103C\u1014\u103A\u1016\u103D\u1004\u1037\u103A\u1015\u102B\u104B Token \u1006\u102D\u102F\u1010\u102C deploy \u101C\u102F\u1015\u103A\u1010\u102F\u1014\u103A\u1038\u1000
-    \u101E\u1010\u103A\u1019\u103E\u1010\u103A\u1001\u1032\u1037\u1010\u1032\u1037 <code>SUB_TOKEN</code> secret \u1015\u102B\u104B</p>`;
 function renderRootPage({ hostname, authorized, links = [] }) {
   const body = authorized ? subscriptionSection(links) : OWNER_HINT;
   return `<!DOCTYPE html>
@@ -206,9 +219,23 @@ ${body}
 </html>
 `;
 }
+var OWNER_HINT;
+var init_page = __esm({
+  "src/page.js"() {
+    init_util();
+    OWNER_HINT = `    <p>This is a personal Solo VPN server. It is running.<br>
+    \u1012\u102B\u1000 \u1000\u102D\u102F\u101A\u103A\u1015\u102D\u102F\u1004\u103A Solo VPN server \u1010\u1005\u103A\u1001\u102F\u1015\u102B\u104B \u1021\u101C\u102F\u1015\u103A\u101C\u102F\u1015\u103A\u1014\u1031\u1015\u102B\u1010\u101A\u103A\u104B</p>
+    <p>If you are the owner, open this page again with your subscription
+    token added (<code>/?token=YOUR_TOKEN</code>) to see your subscription
+    links. The token is the <code>SUB_TOKEN</code> secret you set when
+    deploying.<br>
+    \u1015\u102D\u102F\u1004\u103A\u101B\u103E\u1004\u103A\u1016\u103C\u1005\u103A\u101B\u1004\u103A subscription \u101C\u1004\u1037\u103A\u1001\u103A\u1010\u103D\u1031 \u1019\u103C\u1004\u103A\u101B\u1016\u102D\u102F\u1037 \u1012\u102E\u1005\u102C\u1019\u103B\u1000\u103A\u1014\u103E\u102C\u1000\u102D\u102F token \u1011\u100A\u1037\u103A\u1015\u103C\u102E\u1038
+    (<code>/?token=YOUR_TOKEN</code>) \u1015\u103C\u1014\u103A\u1016\u103D\u1004\u1037\u103A\u1015\u102B\u104B Token \u1006\u102D\u102F\u1010\u102C deploy \u101C\u102F\u1015\u103A\u1010\u102F\u1014\u103A\u1038\u1000
+    \u101E\u1010\u103A\u1019\u103E\u1010\u103A\u1001\u1032\u1037\u1010\u1032\u1037 <code>SUB_TOKEN</code> secret \u1015\u102B\u104B</p>`;
+  }
+});
 
 // src/subscription.js
-var DEFAULT_PORTS = "443,8443,2053,2083,2087,2096";
 function normalizeWsPath(value) {
   let path = typeof value === "string" && value.trim() !== "" ? value.trim() : "/";
   path = path.split("?")[0];
@@ -373,84 +400,15 @@ function buildSingBoxConfig(config) {
 function buildSingBoxJson(config) {
   return JSON.stringify(buildSingBoxConfig(config), null, 2);
 }
+var DEFAULT_PORTS;
+var init_subscription = __esm({
+  "src/subscription.js"() {
+    init_util();
+    DEFAULT_PORTS = "443,8443,2053,2083,2087,2096";
+  }
+});
 
 // src/sha224.js
-var K = new Uint32Array([
-  1116352408,
-  1899447441,
-  3049323471,
-  3921009573,
-  961987163,
-  1508970993,
-  2453635748,
-  2870763221,
-  3624381080,
-  310598401,
-  607225278,
-  1426881987,
-  1925078388,
-  2162078206,
-  2614888103,
-  3248222580,
-  3835390401,
-  4022224774,
-  264347078,
-  604807628,
-  770255983,
-  1249150122,
-  1555081692,
-  1996064986,
-  2554220882,
-  2821834349,
-  2952996808,
-  3210313671,
-  3336571891,
-  3584528711,
-  113926993,
-  338241895,
-  666307205,
-  773529912,
-  1294757372,
-  1396182291,
-  1695183700,
-  1986661051,
-  2177026350,
-  2456956037,
-  2730485921,
-  2820302411,
-  3259730800,
-  3345764771,
-  3516065817,
-  3600352804,
-  4094571909,
-  275423344,
-  430227734,
-  506948616,
-  659060556,
-  883997877,
-  958139571,
-  1322822218,
-  1537002063,
-  1747873779,
-  1955562222,
-  2024104815,
-  2227730452,
-  2361852424,
-  2428436474,
-  2756734187,
-  3204031479,
-  3329325298
-]);
-var INITIAL = new Uint32Array([
-  3238371032,
-  914150663,
-  812702999,
-  4144912697,
-  4290775857,
-  1750603025,
-  1694076839,
-  3204075428
-]);
 function rotateRight(value, bits) {
   return value >>> bits | value << 32 - bits;
 }
@@ -517,12 +475,90 @@ function sha224Hex(input) {
   }
   return hex;
 }
+var K, INITIAL;
+var init_sha224 = __esm({
+  "src/sha224.js"() {
+    init_util();
+    K = new Uint32Array([
+      1116352408,
+      1899447441,
+      3049323471,
+      3921009573,
+      961987163,
+      1508970993,
+      2453635748,
+      2870763221,
+      3624381080,
+      310598401,
+      607225278,
+      1426881987,
+      1925078388,
+      2162078206,
+      2614888103,
+      3248222580,
+      3835390401,
+      4022224774,
+      264347078,
+      604807628,
+      770255983,
+      1249150122,
+      1555081692,
+      1996064986,
+      2554220882,
+      2821834349,
+      2952996808,
+      3210313671,
+      3336571891,
+      3584528711,
+      113926993,
+      338241895,
+      666307205,
+      773529912,
+      1294757372,
+      1396182291,
+      1695183700,
+      1986661051,
+      2177026350,
+      2456956037,
+      2730485921,
+      2820302411,
+      3259730800,
+      3345764771,
+      3516065817,
+      3600352804,
+      4094571909,
+      275423344,
+      430227734,
+      506948616,
+      659060556,
+      883997877,
+      958139571,
+      1322822218,
+      1537002063,
+      1747873779,
+      1955562222,
+      2024104815,
+      2227730452,
+      2361852424,
+      2428436474,
+      2756734187,
+      3204031479,
+      3329325298
+    ]);
+    INITIAL = new Uint32Array([
+      3238371032,
+      914150663,
+      812702999,
+      4144912697,
+      4290775857,
+      1750603025,
+      1694076839,
+      3204075428
+    ]);
+  }
+});
 
 // src/trojan.js
-var TROJAN_COMMAND_TCP = 1;
-var TROJAN_COMMAND_UDP = 3;
-var CR = 13;
-var LF = 10;
 function looksLikeTrojan(bytes) {
   const checked = Math.min(bytes.length, 56);
   for (let i = 0; i < checked; i += 1) {
@@ -614,10 +650,19 @@ function frameTrojanUdpPacket(rawAddress, port, payload) {
   header[5] = LF;
   return concatBytes([rawAddress, header, payload]);
 }
+var TROJAN_COMMAND_TCP, TROJAN_COMMAND_UDP, CR, LF;
+var init_trojan = __esm({
+  "src/trojan.js"() {
+    init_sha224();
+    init_util();
+    TROJAN_COMMAND_TCP = 1;
+    TROJAN_COMMAND_UDP = 3;
+    CR = 13;
+    LF = 10;
+  }
+});
 
 // src/vless.js
-var VLESS_COMMAND_TCP = 1;
-var VLESS_COMMAND_UDP = 2;
 function parseVlessHeader(bytes, expectedUuid) {
   const expected = uuidToBytes(expectedUuid ?? "");
   if (!expected) {
@@ -681,9 +726,22 @@ function extractVlessUdpPackets(buffer) {
   }
   return { packets, rest: buffer.slice(offset) };
 }
+var VLESS_COMMAND_TCP, VLESS_COMMAND_UDP;
+var init_vless = __esm({
+  "src/vless.js"() {
+    init_util();
+    VLESS_COMMAND_TCP = 1;
+    VLESS_COMMAND_UDP = 2;
+  }
+});
 
 // src/handler.js
-var MAX_HEADER_BYTES = 8192;
+var handler_exports = {};
+__export(handler_exports, {
+  buildNodes: () => buildNodes,
+  createHandler: () => createHandler,
+  parseProxyIp: () => parseProxyIp
+});
 function configFromEnv(env, hostname) {
   return {
     hostname,
@@ -760,7 +818,7 @@ function rootResponse(request, config) {
   });
 }
 function createHandler(deps = {}) {
-  const connect2 = deps.connect;
+  const connect = deps.connect;
   const fetchImpl = deps.fetchImpl ?? fetch;
   const createWebSocketPair = deps.createWebSocketPair ?? (() => {
     const pair = new WebSocketPair();
@@ -803,11 +861,11 @@ function createHandler(deps = {}) {
     };
     async function dial(host, port) {
       try {
-        return await connect2({ hostname: host, port });
+        return await connect({ hostname: host, port });
       } catch (directError) {
         const proxy = parseProxyIp(config.proxyIp);
         if (!proxy) throw directError;
-        return connect2({ hostname: proxy.hostname, port: proxy.port ?? port });
+        return connect({ hostname: proxy.hostname, port: proxy.port ?? port });
       }
     }
     async function startTcpSession(header, firstPayload, responseHeader) {
@@ -916,7 +974,7 @@ function createHandler(deps = {}) {
       if (url.pathname !== config.wsPath) {
         return new Response("Not Found", { status: 404 });
       }
-      if (typeof connect2 !== "function") {
+      if (typeof connect !== "function") {
         return new Response("Tunnel not available", { status: 500 });
       }
       return handleTunnel(request, config);
@@ -942,14 +1000,40 @@ function createHandler(deps = {}) {
     return new Response("Not Found", { status: 404 });
   };
 }
+var MAX_HEADER_BYTES;
+var init_handler = __esm({
+  "src/handler.js"() {
+    init_dns();
+    init_page();
+    init_subscription();
+    init_trojan();
+    init_util();
+    init_vless();
+    MAX_HEADER_BYTES = 8192;
+  }
+});
 
 // src/worker.js
-var handler = createHandler({ connect });
+var handlerPromise = null;
+async function loadHandler() {
+  if (!handlerPromise) {
+    handlerPromise = (async () => {
+      const [{ connect }, { createHandler: createHandler2 }] = await Promise.all([
+        import("cloudflare:sockets"),
+        Promise.resolve().then(() => (init_handler(), handler_exports))
+      ]);
+      return createHandler2({ connect });
+    })();
+  }
+  return handlerPromise;
+}
 var worker_default = {
   async fetch(request, env, ctx) {
     try {
+      const handler = await loadHandler();
       return await handler(request, env, ctx);
     } catch (error) {
+      handlerPromise = null;
       console.error("solo-vpn fetch error", error);
       const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       return new Response(`Solo VPN server error

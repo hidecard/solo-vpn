@@ -4,22 +4,36 @@
 // can be unit-tested under Node. This file only wires in the Workers
 // runtime pieces: outbound TCP via cloudflare:sockets and the global
 // WebSocketPair used for upgrades.
+//
+// Imports are dynamic and the handler is created lazily inside the
+// try/catch so that even a module-load failure surfaces as a logged
+// plain 500 naming the error, never a bare Cloudflare 1101.
 
-import { connect } from 'cloudflare:sockets';
-import { createHandler } from './handler.js';
+let handlerPromise = null;
 
-const handler = createHandler({ connect });
+async function loadHandler() {
+  if (!handlerPromise) {
+    handlerPromise = (async () => {
+      const [{ connect }, { createHandler }] = await Promise.all([
+        import('cloudflare:sockets'),
+        import('./handler.js'),
+      ]);
+      return createHandler({ connect });
+    })();
+  }
+  return handlerPromise;
+}
 
 export default {
   async fetch(request, env, ctx) {
     try {
+      const handler = await loadHandler();
       return await handler(request, env, ctx);
     } catch (error) {
-      // Never surface a bare Cloudflare 1101: log the exception for
-      // Workers Logs and return a plain 500 naming the failure.
-      // Error messages here never contain secret values.
+      handlerPromise = null;
       console.error('solo-vpn fetch error', error);
-      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      const detail =
+        error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       return new Response(`Solo VPN server error\n${detail}\n`, {
         status: 500,
         headers: { 'content-type': 'text/plain; charset=utf-8' },
