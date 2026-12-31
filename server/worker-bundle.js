@@ -946,8 +946,19 @@ function createHandler(deps = {}) {
 // src/worker.js
 var handler = createHandler({ connect });
 var worker_default = {
-  fetch(request, env, ctx) {
-    return handler(request, env, ctx);
+  async fetch(request, env, ctx) {
+    try {
+      return await handler(request, env, ctx);
+    } catch (error) {
+      console.error("solo-vpn fetch error", error);
+      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      return new Response(`Solo VPN server error
+${detail}
+`, {
+        status: 500,
+        headers: { "content-type": "text/plain; charset=utf-8" }
+      });
+    }
   }
 };
 export {

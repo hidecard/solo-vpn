@@ -10,6 +10,14 @@ main = "src/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+
 # Optional non-secret variables. Uncomment and edit if needed.
 # [vars]
 # WS_PATH = "/"                                # WebSocket path clients dial
