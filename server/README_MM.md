@@ -118,25 +118,29 @@ dashboard ရဲ့ **Settings → Variables and Secrets** မှာလည်း
 
 ## Deploy နည်း B: Cloudflare dashboard (paste လုပ်နည်း)
 
-Source က ES module အများကြီး ဖြစ်နေလို့ အရင် file တစ်ခုတည်း bundle လုပ်ပါ:
+`src/` ထဲက source က ES module အများကြီး ဖြစ်ပြီး dashboard editor က
+file တစ်ခုတည်းပဲ လက်ခံတာမို့ အသင့်သုံး single-file bundle ကို
+[`worker-bundle.js`](worker-bundle.js) အဖြစ် repo ထဲမှာ ထည့်ထားပြီးသားပါ။
+ဘာမှ build လုပ်စရာ မလိုပါဘူး — ဒီ raw link ကို ဖွင့်ပြီး အကြောင်းအရာ
+အားလုံးကို copy ကူးပါ:
 
-```bash
-npx esbuild src/worker.js --bundle --format=esm \
-  --external:cloudflare:sockets --outfile=dist/worker.js
-```
+<https://raw.githubusercontent.com/hidecard/solo-vpn/main/server/worker-bundle.js>
 
 ပြီးရင်:
 
 1. Cloudflare dashboard မှာ **Workers & Pages → Create → Worker** သွားပြီး
    နာမည်ကို `solo-vpn` ပေးကာ starter ကို deploy လုပ်ပါ။
-2. **Edit code** ဖွင့်ပြီး starter code ကို ဖျက်၊ `dist/worker.js` ထဲက
-   အကြောင်းအရာ အားလုံးကို paste လုပ်ပြီး **Deploy** နှိပ်ပါ။
+2. **Edit code** ဖွင့်ပြီး starter code ကို ဖျက်၊ အထက်ပါ raw link က
+   `server/worker-bundle.js` အကြောင်းအရာ အားလုံးကို paste လုပ်ပြီး
+   **Deploy** နှိပ်ပါ။ (`src/` ထဲက file အများကြီးကို မဟုတ်ပါ။)
 3. Worker ရဲ့ **Settings → Variables and Secrets** မှာ `UUID` နဲ့ `SUB_TOKEN`
    secret တွေ ထည့်ပါ (လိုချင်ရင် `TROJAN_PASSWORD` လည်း) — တစ်ခုချင်းစီကို
    **Secret** type ရွေးပါ။ Optional variable တွေကို plain text အဖြစ် ထည့်ပါ။
 4. Dashboard က တောင်းရင် redeploy လုပ်ပါ။
 
-Code update လုပ်တိုင်း ပြန် bundle လုပ်ပြီး ပြန် paste လုပ်ရပါမယ်
+`src/` ထဲက code update လုပ်တိုင်း ဒီ `server/` folder ထဲမှာ
+`npm run bundle` နဲ့ bundle ကို ပြန်ထုတ်၊ update ဖြစ်တဲ့
+`worker-bundle.js` ကို commit လုပ်ပြီး ပြန် paste လုပ်ရပါမယ်
 (ဒါမှမဟုတ် အဲဒါကို အလိုအလျောက် လုပ်ပေးတဲ့ Wrangler ကို ပြောင်းသုံးပါ)။
 
 ## Custom domain (optional)

@@ -54,8 +54,10 @@ SUB_TOKEN       = example-token-do-not-use-abcdef        ← ဥပမာသက�
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Create Worker**။
 2. နာမည်ပေးပါ (ဥပမာ `solo-vpn` — ဒီနာမည်က `solo-vpn.<ကိုယ့်-subdomain>.workers.dev` ဖြစ်သွားမယ်) → **Deploy** (default code နဲ့ အရင် deploy ဖြစ်သွားမယ်)။
-3. **Edit code** ကို နှိပ်ပြီး editor ထဲက code အားလုံး ဖျက်ကာ repo ထဲက [`server/`](../server/) folder ထဲက Worker code ကို paste လုပ်ပါ။
-4. **Deploy** နှိပ်ပါ။
+3. Worker code ကို file တစ်ခုတည်းအဖြစ် bundle လုပ်ထားပြီးသား [`server/worker-bundle.js`](../server/worker-bundle.js) ရှိပါတယ်။ ဒီ raw link ကို ဖွင့်ပြီး အကြောင်းအရာ အားလုံးကို copy ကူးပါ:
+   <https://raw.githubusercontent.com/hidecard/solo-vpn/main/server/worker-bundle.js>
+4. **Edit code** ကို နှိပ်ပြီး editor ထဲက code အားလုံး ဖျက်ကာ copy ကူးထားတဲ့ `server/worker-bundle.js` အကြောင်းအရာ အားလုံးကို paste လုပ်ပါ။ (`server/src/` ထဲက file အများကြီးကို တစ်ခုချင်း paste လုပ်စရာ မလိုပါဘူး — dashboard editor က file တစ်ခုတည်းပဲ လက်ခံပါတယ်။)
+5. **Deploy** နှိပ်ပါ။
 
 ### နည်းလမ်း B — Wrangler CLI နဲ့ deploy လုပ်ခြင်း
 

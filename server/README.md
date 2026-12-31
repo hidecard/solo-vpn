@@ -115,27 +115,30 @@ the dashboard under **Settings → Variables and Secrets**.
 
 ## Deploy option B: Cloudflare dashboard (paste)
 
-The source is several ES modules, so first bundle it into one file:
+The source in `src/` is several ES modules, and the dashboard editor takes
+one file — so a ready-made single-file bundle is committed in this repo as
+[`worker-bundle.js`](worker-bundle.js). You do not need to build anything:
+open its raw link and copy the whole contents:
 
-```bash
-npx esbuild src/worker.js --bundle --format=esm \
-  --external:cloudflare:sockets --outfile=dist/worker.js
-```
+<https://raw.githubusercontent.com/hidecard/solo-vpn/main/server/worker-bundle.js>
 
 Then:
 
 1. In the Cloudflare dashboard go to **Workers & Pages → Create → Worker**,
    name it `solo-vpn`, and deploy the starter.
 2. Open **Edit code**, delete the starter code, paste the whole contents of
-   `dist/worker.js`, and click **Deploy**.
+   `server/worker-bundle.js` (from the raw link above — not the multi-file
+   `src/`), and click **Deploy**.
 3. Go to the Worker's **Settings → Variables and Secrets** and add the
    secrets `UUID` and `SUB_TOKEN` (and optionally `TROJAN_PASSWORD`),
    choosing the **Secret** type for each. Add any optional variables as
    plain text variables.
 4. Redeploy if the dashboard asks you to.
 
-Whenever you update the code, re-bundle and paste again (or switch to
-Wrangler, which does this for you).
+Whenever you update the code in `src/`, regenerate the bundle with
+`npm run bundle` (in this `server/` folder), commit the updated
+`worker-bundle.js`, and paste it again (or switch to Wrangler, which does
+this for you).
 
 ## Custom domain (optional)
 
