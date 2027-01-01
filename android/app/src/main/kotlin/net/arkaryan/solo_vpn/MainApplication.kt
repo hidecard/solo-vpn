@@ -22,5 +22,6 @@ class MainApplication : Application() {
             File(applicationInfo.dataDir, "app_flutter").absolutePath
         )
         mmkv.encode("default_group", "proxy")
+        mmkv.encode("selected_profile_name", "Solo VPN")
     }
 }

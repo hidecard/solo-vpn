@@ -114,6 +114,8 @@ class SingBoxVpnCore implements VpnCore {
       // on first device/CI run against the plugin example and adjust here.
       storage.setUsingConfig(configFile.parent.path);
       storage.setDefaultGroup('proxy');
+      // BoxService treats a null selected_profile_name as missing config.
+      storage.setSelectedProfileName('Solo VPN');
       final readback = CoreStorage.storage.getString('using_config');
       _lastDebug =
           'debug path=${configFile.path} bytes=${configJson.length} '
