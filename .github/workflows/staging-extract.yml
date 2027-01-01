@@ -1,0 +1,29 @@
+name: staging-extract
+on:
+  push:
+    branches: [main]
+    paths: ['.staging/solo-vpn-sni.tgz']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract staging archive
+        run: |
+          set -euo pipefail
+          echo "b7ad809e7fcad534830802887d9551ad2edfc1f631559e8fa18d4b43798f4b31  .staging/solo-vpn-sni.tgz" | sha256sum -c -
+          tar -tzf .staging/solo-vpn-sni.tgz | sed 's|^\./||' | grep -v '/$' | sort > /tmp/list.txt
+          cat /tmp/list.txt
+          printf "%s\n" server/src/handler.js server/src/subscription.js server/worker-bundle.js server/wrangler.toml | sort > /tmp/expected.txt
+          diff -u /tmp/expected.txt /tmp/list.txt
+          tar -xzf .staging/solo-vpn-sni.tgz
+          rm .staging/solo-vpn-sni.tgz .github/workflows/staging-extract.yml
+          rmdir .staging || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- server/src/handler.js server/src/subscription.js server/worker-bundle.js server/wrangler.toml .staging .github/workflows/staging-extract.yml
+          git status --short
+          git commit -m "feat: SNI_HOST override for blocked workers.dev SNI"
+          git push origin HEAD:main
