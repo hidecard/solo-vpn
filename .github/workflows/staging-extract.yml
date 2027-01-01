@@ -1,0 +1,29 @@
+name: staging-extract
+on:
+  push:
+    branches: [main]
+    paths: [staging/solo-vpn-logs.tgz]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract payload
+        run: |
+          set -euo pipefail
+          echo "f02e91d8f9d1644878e4a135da39ffe0e41ae4d6119f49f2792cf23a048b57b9  staging/solo-vpn-logs.tgz" | sha256sum -c -
+          tar -tzf staging/solo-vpn-logs.tgz | sed 's|^\./||' | grep -v '/$' | sort > /tmp/actual.txt
+          printf '%s\n' lib/core/vpn_core.dart lib/core/vpn_core_singbox.dart lib/state/app_state.dart lib/ui/home_screen.dart test/widget_test.dart test/layout_test.dart | sort > /tmp/expected.txt
+          diff -u /tmp/expected.txt /tmp/actual.txt
+          mkdir -p /tmp/payload
+          tar -xzf staging/solo-vpn-logs.tgz -C /tmp/payload
+          cp -a /tmp/payload/. .
+          rm -rf staging .github/workflows/staging-extract.yml
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git diff --cached --stat
+          git commit -m "feat: show core logs on Home for diagnosis"
+          git push
