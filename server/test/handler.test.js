@@ -212,7 +212,7 @@ test('VLESS early data in sec-websocket-protocol is decoded and used', async () 
   });
   const earlyData = encodeBase64Url(vlessTcpChunk('early.example', 8443, [0x01]));
   await handler(
-    new Request('https://vpn.example/?ed=2048', {
+    new Request('https://vpn.example/', {
       headers: { upgrade: 'websocket', 'sec-websocket-protocol': earlyData },
     }),
     ENV,

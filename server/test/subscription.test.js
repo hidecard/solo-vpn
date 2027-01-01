@@ -60,7 +60,7 @@ test('base64 subscription decodes to links with expected fields', () => {
   assert.equal(first.searchParams.get('sni'), BASE.hostname);
   assert.equal(first.searchParams.get('host'), BASE.hostname);
   assert.equal(first.searchParams.get('type'), 'ws');
-  assert.equal(first.searchParams.get('path'), '/?ed=2048');
+  assert.equal(first.searchParams.get('path'), '/');
   assert.equal(first.searchParams.get('fp'), 'chrome');
   assert.equal(decodeURIComponent(first.hash.slice(1)), `Solo VPN CF ${BASE.hostname}:443`);
 });
@@ -73,12 +73,12 @@ test('trojan link carries password, sni and ws path', () => {
   assert.equal(url.searchParams.get('security'), 'tls');
   assert.equal(url.searchParams.get('sni'), BASE.hostname);
   assert.equal(url.searchParams.get('type'), 'ws');
-  assert.equal(url.searchParams.get('path'), '/?ed=2048');
+  assert.equal(url.searchParams.get('path'), '/');
 });
 
 test('custom WS_PATH is reflected in links with early data', () => {
   const [link] = buildLinks({ ...BASE, wsPath: '/tunnel', ports: '443' });
-  assert.equal(new URL(link).searchParams.get('path'), '/tunnel?ed=2048');
+  assert.equal(new URL(link).searchParams.get('path'), '/tunnel');
 });
 
 test('Clash YAML has proxies, ws-opts, group and MATCH rule', () => {
@@ -92,7 +92,7 @@ test('Clash YAML has proxies, ws-opts, group and MATCH rule', () => {
   assert.match(yaml, /tls: true/);
   assert.match(yaml, new RegExp(`servername: "${BASE.hostname.replaceAll('.', '\\.')}"`));
   assert.match(yaml, /ws-opts:/);
-  assert.match(yaml, /path: "\/\?ed=2048"/);
+  assert.match(yaml, /path: "\/"/);
   assert.match(yaml, /proxy-groups:/);
   assert.match(yaml, /type: select/);
   assert.match(yaml, /- MATCH,Solo VPN/);
@@ -110,7 +110,7 @@ test('sing-box JSON has selector plus vless/trojan outbounds with tls+ws', () =>
   assert.equal(vless.tls.enabled, true);
   assert.equal(vless.tls.server_name, BASE.hostname);
   assert.equal(vless.transport.type, 'ws');
-  assert.equal(vless.transport.path, '/?ed=2048');
+  assert.equal(vless.transport.path, '/');
   assert.equal(vless.transport.headers.Host, BASE.hostname);
   assert.equal(trojan.type, 'trojan');
   assert.equal(trojan.password, 'secret');

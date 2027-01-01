@@ -16,7 +16,7 @@ export function normalizeWsPath(value) {
 
 /** The path clients dial, including the early-data marker. */
 export function wsPathWithEarlyData(wsPath) {
-  return `${normalizeWsPath(wsPath)}?ed=2048`;
+  return normalizeWsPath(wsPath); // no early-data: sing-box sends header as first WS message
 }
 
 /** Parse PREFERRED_HOSTS (comma-separated). Falls back to [hostname]. */

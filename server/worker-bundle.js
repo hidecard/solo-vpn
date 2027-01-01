@@ -216,7 +216,7 @@ function normalizeWsPath(value) {
   return path;
 }
 function wsPathWithEarlyData(wsPath) {
-  return `${normalizeWsPath(wsPath)}?ed=2048`;
+  return normalizeWsPath(wsPath);
 }
 function parsePreferredHosts(value, hostname) {
   const hosts = String(value ?? "").split(",").map((host) => host.trim()).filter((host) => host !== "");

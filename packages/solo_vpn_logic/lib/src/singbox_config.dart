@@ -68,7 +68,9 @@ Map<String, Object?> nodeOutbound(ProxyNode node, {String tag = 'node'}) {
   if (node.transport == 'ws') {
     o['transport'] = {
       'type': 'ws',
-      if (node.path != null) 'path': node.path,
+      // Strip ?ed= early-data: sing-box does not need it and the
+      // duplicate first chunk corrupts the tunnel stream.
+      if (node.path != null) 'path': node.path!.split('?').first,
       if (node.host != null) 'headers': {'Host': node.host},
     };
   } else if (node.transport == 'grpc') {
