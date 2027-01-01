@@ -68,7 +68,7 @@ export function buildNodes(config) {
           server,
           port,
           uuid: config.uuid.trim(),
-          sni: hostname,
+          sni: config.sniHost?.trim() || hostname,
           hostHeader: hostname,
           wsPath,
         });
@@ -80,7 +80,7 @@ export function buildNodes(config) {
           server,
           port,
           password: config.trojanPassword,
-          sni: hostname,
+          sni: config.sniHost?.trim() || hostname,
           hostHeader: hostname,
           wsPath,
         });

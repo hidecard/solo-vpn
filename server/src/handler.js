@@ -52,6 +52,7 @@ function configFromEnv(env, hostname) {
     preferredHosts: env.PREFERRED_HOSTS ?? '',
     ports: env.PORTS ?? '',
     wsPath: normalizeWsPath(env.WS_PATH),
+    sniHost: env.SNI_HOST ?? '',
   };
 }
 

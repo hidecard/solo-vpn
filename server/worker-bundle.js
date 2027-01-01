@@ -244,7 +244,7 @@ function buildNodes(config) {
           server,
           port,
           uuid: config.uuid.trim(),
-          sni: hostname,
+          sni: config.sniHost?.trim() || hostname,
           hostHeader: hostname,
           wsPath
         });
@@ -256,7 +256,7 @@ function buildNodes(config) {
           server,
           port,
           password: config.trojanPassword,
-          sni: hostname,
+          sni: config.sniHost?.trim() || hostname,
           hostHeader: hostname,
           wsPath
         });
@@ -693,7 +693,8 @@ function configFromEnv(env, hostname) {
     proxyIp: env.PROXY_IP ?? "",
     preferredHosts: env.PREFERRED_HOSTS ?? "",
     ports: env.PORTS ?? "",
-    wsPath: normalizeWsPath(env.WS_PATH)
+    wsPath: normalizeWsPath(env.WS_PATH),
+    sniHost: env.SNI_HOST ?? ""
   };
 }
 function tokenMatches(config, presented) {
