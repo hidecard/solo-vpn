@@ -1,0 +1,33 @@
+name: _extract-corefix
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/_extract-corefix.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: |
+          set -euo pipefail
+          if [ ! -f .staging/solo-vpn-corefix.tgz ]; then echo "no staging tarball"; exit 0; fi
+          echo "6e3686e744cf6194dc46797ea43045abfb45b92646b8c0d9513d675c4acb6f45  .staging/solo-vpn-corefix.tgz" | sha256sum -c -
+          tar -tzf .staging/solo-vpn-corefix.tgz | sort > /tmp/list.txt
+          cat /tmp/list.txt
+          printf '%s\n' "android/app/src/main/AndroidManifest.xml" "android/app/src/main/kotlin/net/arkaryan/solo_vpn/MainApplication.kt" "lib/core/vpn_core_singbox.dart" "lib/main.dart" | sort > /tmp/expected.txt
+          diff -u /tmp/expected.txt /tmp/list.txt
+          tar -xzf .staging/solo-vpn-corefix.tgz
+          rm -rf .staging .github/workflows/_extract-corefix.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- android/app/src/main/kotlin/net/arkaryan/solo_vpn/MainApplication.kt android/app/src/main/AndroidManifest.xml lib/main.dart lib/core/vpn_core_singbox.dart .staging .github/workflows/_extract-corefix.yml
+          git status --short
+          git diff --cached --stat
+          git commit -m "fix(android): MMKV init + core init after runApp"
+          git push origin HEAD:main
