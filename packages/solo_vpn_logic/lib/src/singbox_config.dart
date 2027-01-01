@@ -58,8 +58,8 @@ Map<String, Object?> nodeOutbound(ProxyNode node, {String tag = 'node'}) {
       // and the WebSocket upgrade is reset by the edge.
       if (node.alpn.isNotEmpty || node.transport == 'ws')
         'alpn': node.alpn.isNotEmpty ? node.alpn : ['http/1.1'],
-      if (node.fingerprint != null)
-        'utls': {'enabled': true, 'fingerprint': node.fingerprint},
+      // No uTLS: chrome fingerprint + ALPN http/1.1 made the
+      // Cloudflare edge reset the WS upgrade on device.
       if (node.realityPublicKey != null)
         'reality': {
           'enabled': true,
