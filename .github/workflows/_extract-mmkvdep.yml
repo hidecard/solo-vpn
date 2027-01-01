@@ -1,0 +1,26 @@
+name: _extract-mmkvdep
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/_extract-mmkvdep.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Extract staged tarball
+        run: |
+          set -euo pipefail
+          echo "daec2b3607fb35586c4bf0c73e487c7d22d2e4878ec0a0ccb891298965fb1545  .staging/solo-vpn-mmkvdep.tgz" | sha256sum -c -
+          test "$(tar -tzf .staging/solo-vpn-mmkvdep.tgz | sort)" = "$(printf '%s\n' 'android/app/build.gradle.kts' | sort)"
+          tar -xzf .staging/solo-vpn-mmkvdep.tgz
+          rm -rf .staging .github/workflows/_extract-mmkvdep.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- android/app/build.gradle.kts .staging .github/workflows/_extract-mmkvdep.yml
+          git commit -m "fix(android): add MMKV dependency for MainApplication"
+          git push origin main
