@@ -102,7 +102,10 @@ Map<String, Object?> buildSingBoxConfig(
         },
         {'type': 'local', 'tag': 'dns-local'},
       ],
-      'final': 'dns-remote',
+      // Local resolver for now: remote DoH through the Worker node
+      // is not passing on device yet (DNS_PROBE), local DNS at
+      // least resolves; revisit remote DNS with core logs.
+      'final': 'dns-local',
       'strategy': 'prefer_ipv4',
     },
     'inbounds': [
