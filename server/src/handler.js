@@ -286,7 +286,10 @@ export function createHandler(deps = {}) {
     }
 
     const enqueue = (chunk) => {
-      chain = chain.then(() => processChunk(chunk)).catch(() => closeAll());
+      chain = chain.then(() => processChunk(chunk)).catch((e) => {
+        console.log('tunnel error:', e?.message ?? String(e));
+        closeAll();
+      });
     };
 
     server.addEventListener('message', (event) => enqueue(toBytes(event.data)));
@@ -313,6 +316,7 @@ export function createHandler(deps = {}) {
       if (url.pathname !== config.wsPath) {
         return new Response('Not Found', { status: 404 });
       }
+      console.log('tunnel upgrade', url.pathname);
       if (typeof connect !== 'function') {
         return new Response('Tunnel not available', { status: 500 });
       }
