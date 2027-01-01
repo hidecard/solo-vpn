@@ -17,7 +17,7 @@ jobs:
           tar -tzf solo-vpn-mmkvroot.tgz > /tmp/list
           cat /tmp/list
           test "$(grep -v '/$' /tmp/list | wc -l)" = "1"
-          grep -Eq '^\./?android/app/src/main/kotlin/net/arkaryan/solo_vpn/MainApplication\.kt$' /tmp/list
+          grep -qx 'android/app/src/main/kotlin/net/arkaryan/solo_vpn/MainApplication.kt' /tmp/list
           tar -xzf solo-vpn-mmkvroot.tgz
           rm solo-vpn-mmkvroot.tgz
           git config user.name "github-actions[bot]"
