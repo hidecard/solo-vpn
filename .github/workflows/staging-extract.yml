@@ -1,0 +1,32 @@
+name: staging-extract
+on:
+  push:
+    branches: [main]
+    paths: ['staging/**']
+permissions:
+  contents: write
+jobs:
+  extract:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract staging payload
+        run: |
+          set -euo pipefail
+          payload=$(ls staging/*.tgz)
+          echo "$payload"
+          echo "2d2969ec983db2239585a704aaf517616274cb2dce75d32ca8b142d43419c579  $payload" | sha256sum -c -
+          tar -tzf "$payload" | sort > /tmp/files.txt
+          cat /tmp/files.txt
+          printf '%s\n' packages/solo_vpn_logic/lib/src/singbox_config.dart server/src/subscription.js server/test/handler.test.js server/test/subscription.test.js server/worker-bundle.js | sort > /tmp/expected.txt
+          diff -u /tmp/expected.txt /tmp/files.txt
+          tar -xzf "$payload"
+          rm -rf staging .github/workflows/staging-extract.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "fix: drop WS early-data (duplicate chunk reset tunnel)"
+          git push
