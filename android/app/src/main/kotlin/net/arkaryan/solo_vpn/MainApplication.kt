@@ -9,9 +9,18 @@ class MainApplication : Application() {
         super.onCreate()
         // Dart MMKV.initialize() defaults to ${Documents}/mmkv, i.e.
         // <dataDir>/app_flutter/mmkv. The VPN service runs in a separate
-        // process where Dart never runs, so native init must use the same
-        // root or ProfileManager reads an empty using_config hand-off.
+        // :remote process where Dart never runs, so native init must use
+        // the same root.
         val root = File(applicationInfo.dataDir, "app_flutter/mmkv").absolutePath
         MMKV.initialize(this, root)
+        // Deterministic hand-off: the config always lives in app_flutter,
+        // so write using_config natively in every process (incl. :remote)
+        // instead of relying on the Dart write reaching this process.
+        val mmkv = MMKV.mmkvWithID("cs_profile", MMKV.MULTI_PROCESS_MODE)
+        mmkv.encode(
+            "using_config",
+            File(applicationInfo.dataDir, "app_flutter").absolutePath
+        )
+        mmkv.encode("default_group", "proxy")
     }
 }
