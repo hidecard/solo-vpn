@@ -1,0 +1,28 @@
+name: staging-extract
+on:
+  push:
+    paths: ['.github/workflows/staging-extract.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          set -eux
+          echo "01155f68dfcf94a52ab46d6c5681f948546c19c4cc8c435920ec87838d8b4e75  solo-vpn-mmkvroot.tgz" | sha256sum -c -
+          tar -tzf solo-vpn-mmkvroot.tgz > /tmp/list
+          cat /tmp/list
+          test "$(grep -v '/$' /tmp/list | wc -l)" = "1"
+          grep -Eq '^\./?android/app/src/main/kotlin/net/arkaryan/solo_vpn/MainApplication\.kt$' /tmp/list
+          tar -xzf solo-vpn-mmkvroot.tgz
+          rm solo-vpn-mmkvroot.tgz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --porcelain
+          git commit -m "fix(android): align native MMKV root with Dart root for VPN process"
+          git push origin HEAD:main
