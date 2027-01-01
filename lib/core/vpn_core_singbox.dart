@@ -14,6 +14,7 @@ class SingBoxVpnCore implements VpnCore {
   StreamSubscription<ProxyState>? _stateSub;
   StreamSubscription<ClientStatus>? _trafficSub;
   String? _initError;
+  String _lastDebug = '';
 
   @override
   bool get isSupportedPlatform =>
@@ -53,7 +54,8 @@ class SingBoxVpnCore implements VpnCore {
       }
       _stateSub = _plugin.proxyStateStream.listen((s) {
         _state.add(switch (s) {
-          ProxyStopped(:final errMessage) => VpnStopped(errMessage),
+          ProxyStopped(:final errMessage) =>
+            VpnStopped('$errMessage\n$_lastDebug'),
           ProxyStarting() => const VpnStarting(),
           ProxyStarted() => const VpnStarted(),
           ProxyStopping() => const VpnStopping(),
@@ -112,9 +114,13 @@ class SingBoxVpnCore implements VpnCore {
       // on first device/CI run against the plugin example and adjust here.
       storage.setUsingConfig(configFile.parent.path);
       storage.setDefaultGroup('proxy');
+      final readback = CoreStorage.storage.getString('using_config');
+      _lastDebug =
+          'debug path=${configFile.path} bytes=${configJson.length} '
+          'fileLen=${await configFile.length()} readback=$readback';
       await _plugin.startVpn();
     } catch (e) {
-      _state.add(VpnError('$e'));
+      _state.add(VpnError('$e\n$_lastDebug'));
       rethrow;
     }
   }
