@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
   flutter_sing_box: ^4.4.0
+  mmkv: ^2.5.0
   shared_preferences: ^2.3.0
   solo_vpn_logic:
     path: packages/solo_vpn_logic

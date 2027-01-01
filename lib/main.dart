@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mmkv/mmkv.dart';
 
 import 'core/vpn_core.dart';
 import 'core/vpn_core_singbox.dart';
@@ -11,6 +12,14 @@ import 'ui/subscriptions_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Dart-side MMKV must initialize too (plugin example main.dart); without
+  // it CoreStorage hand-off keys never reach the native VPN process and
+  // start fails with using_config.json missing.
+  try {
+    await MMKV.initialize();
+  } catch (_) {
+    // Non-Android / unsupported: core init surfaces its own error state.
+  }
   final core = SingBoxVpnCore();
   final state = AppState(core);
   await state.load();

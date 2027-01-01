@@ -105,7 +105,7 @@ class SingBoxVpnCore implements VpnCore {
       final storage = CoreStorage();
       final configFile = await storage.getUsingConfig();
       await configFile.parent.create(recursive: true);
-      await configFile.writeAsString(configJson);
+      await configFile.writeAsString(configJson, flush: true);
       // TODO(verify): exact setUsingConfig argument semantics (config file
       // path vs its directory) are not fully verified from docs. Passing the
       // directory of getUsingConfig() per the planned hand-off flow; verify
