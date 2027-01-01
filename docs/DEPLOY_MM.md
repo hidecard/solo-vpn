@@ -1,5 +1,7 @@
 # Solo VPN Server Deploy လုပ်နည်း (Cloudflare Worker)
 
+> Note: Production Worker was recreated 2027-01-01 and deploys via Workers Builds from main (root: server).
+
 ဒီလမ်းညွှန်က Solo VPN ရဲ့ server (Cloudflare Worker) ကို ကိုယ့် Cloudflare account ထဲ deploy လုပ်ပြီး subscription link ထုတ်ယူကာ app ထဲ ထည့်သုံးတဲ့ အထိ အဆင့်ဆင့် ရှင်းပြထားပါတယ်။
 
 အချိန်ကြာမှု: ပထမဆုံးအကြိမ်ဆို မိနစ် ၁၅ ခန့်။ ကုန်ကျစရိတ်: Cloudflare Workers free plan နဲ့ ရပါတယ် (limit တွေတော့ ရှိတယ်၊ အောက်ဆုံးမှာ ကြည့်ပါ)။
