@@ -1,0 +1,27 @@
+name: tmp-mmkvdart
+on: push
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract
+        run: |
+          set -euo pipefail
+          echo "0e242dee048442c4f75e50f56ae6cd174e87efa5de90a26f11c240ffa8c0702c  .staging-mmkvdart/solo-vpn-mmkvdart.tgz" | sha256sum -c -
+          tar -tzf .staging-mmkvdart/solo-vpn-mmkvdart.tgz | sed 's#^\./##' | grep -v '/$' | sort > /tmp/files.txt
+          cat /tmp/files.txt
+          printf '%s\n' lib/core/vpn_core_singbox.dart lib/main.dart pubspec.lock pubspec.yaml > /tmp/expected.txt
+          diff -u /tmp/expected.txt /tmp/files.txt
+          tar -xzf .staging-mmkvdart/solo-vpn-mmkvdart.tgz
+          rm -rf .staging-mmkvdart .github/workflows/tmp-mmkvdart.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "fix: initialize Dart MMKV so config hand-off reaches VPN process"
+          git push origin HEAD:main
