@@ -180,6 +180,24 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ],
+        if (state.coreLogs.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Card(
+            child: ExpansionTile(
+              leading: const Icon(Icons.terminal_outlined),
+              title: const Text('Core logs'),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SelectableText(
+                    state.coreLogs.reversed.take(30).join('\n'),
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (info != null) ...[
           const SizedBox(height: 24),
           Card(

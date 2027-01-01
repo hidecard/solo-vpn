@@ -20,6 +20,8 @@ class FakeVpnCore implements VpnCore {
   @override
   Stream<TrafficStats> get trafficStream => const Stream.empty();
   @override
+  Stream<List<String>> get logsStream => const Stream.empty();
+  @override
   Future<String> coreVersion() async => 'test';
   @override
   bool get isSupportedPlatform => true;

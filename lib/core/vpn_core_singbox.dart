@@ -11,8 +11,11 @@ class SingBoxVpnCore implements VpnCore {
   final _plugin = FlutterSingBox();
   final _state = StreamController<VpnState>.broadcast();
   final _traffic = StreamController<TrafficStats>.broadcast();
+  final _logs = StreamController<List<String>>.broadcast();
+  final List<String> _logLines = [];
   StreamSubscription<ProxyState>? _stateSub;
   StreamSubscription<ClientStatus>? _trafficSub;
+  StreamSubscription<List<ClientLog>>? _logSub;
   String? _initError;
   String _lastDebug = '';
 
@@ -28,6 +31,9 @@ class SingBoxVpnCore implements VpnCore {
 
   @override
   Stream<TrafficStats> get trafficStream => _traffic.stream;
+
+  @override
+  Stream<List<String>> get logsStream => _logs.stream;
 
   @override
   Future<void> init() async {
@@ -60,6 +66,15 @@ class SingBoxVpnCore implements VpnCore {
           ProxyStarted() => const VpnStarted(),
           ProxyStopping() => const VpnStopping(),
         });
+      });
+      _logSub = _plugin.logStream.listen((logs) {
+        for (final l in logs) {
+          _logLines.add('[${l.level}] ${l.message}');
+        }
+        if (_logLines.length > 60) {
+          _logLines.removeRange(0, _logLines.length - 60);
+        }
+        _logs.add(List.unmodifiable(_logLines));
       });
       _trafficSub = _plugin.connectedStatusStream.listen((status) {
         // TODO(device): verify uplink/downlink type and unit (assumed

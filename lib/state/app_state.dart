@@ -64,6 +64,7 @@ class AppState extends ChangeNotifier {
 
   VpnState vpnState = const VpnStopped();
   TrafficStats traffic = const TrafficStats();
+  List<String> coreLogs = const [];
   bool busy = false;
   String? lastError;
 
@@ -110,6 +111,10 @@ class AppState extends ChangeNotifier {
     });
     core.trafficStream.listen((t) {
       traffic = t;
+      notifyListeners();
+    });
+    core.logsStream.listen((logs) {
+      coreLogs = logs;
       notifyListeners();
     });
     notifyListeners();

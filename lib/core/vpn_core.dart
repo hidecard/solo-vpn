@@ -42,6 +42,7 @@ abstract interface class VpnCore {
   Future<void> stop();
   Stream<VpnState> get stateStream;
   Stream<TrafficStats> get trafficStream;
+  Stream<List<String>> get logsStream;
   Future<String> coreVersion();
 
   /// False where flutter_sing_box has no core (Linux in 4.4.0).
