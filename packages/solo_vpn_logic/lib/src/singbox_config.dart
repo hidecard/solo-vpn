@@ -94,7 +94,10 @@ Map<String, Object?> buildSingBoxConfig(
         {
           'type': 'https',
           'tag': 'dns-remote',
-          'server': '1.1.1.1',
+          // 8.8.8.8, not 1.1.1.1: Cloudflare Workers connect() cannot
+          // reach Cloudflare IP ranges, so DoH to 1.1.1.1 through the
+          // Worker node always fails and DNS dies with it.
+          'server': '8.8.8.8',
           'detour': 'proxy',
         },
         {'type': 'local', 'tag': 'dns-local'},
