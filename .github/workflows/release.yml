@@ -32,13 +32,13 @@ jobs:
       - name: flutter pub get
         run: flutter pub get
       - name: Build release APK (unsigned/debug-signed)
-        run: flutter build apk --release
+        run: flutter build apk --release --split-per-abi
       - name: Rename APK with version
-        run: cp build/app/outputs/flutter-apk/app-release.apk "solo-vpn-${GITHUB_REF_NAME}-android.apk"
+        run: cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "solo-vpn-${GITHUB_REF_NAME}-android-arm64.apk" && cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "solo-vpn-${GITHUB_REF_NAME}-android-armv7.apk" && cp build/app/outputs/flutter-apk/app-x86_64-release.apk "solo-vpn-${GITHUB_REF_NAME}-android-x86_64.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: release-android
-          path: solo-vpn-*-android.apk
+          path: solo-vpn-*-android-*.apk
           if-no-files-found: error
 
   build-windows:
@@ -122,7 +122,7 @@ jobs:
             Free and open source (GPL-3.0), for personal use.
 
             ### Downloads
-            - **Android**: `solo-vpn-${{ github.ref_name }}-android.apk`
+            - **Android (arm64, most phones)**: `solo-vpn-${{ github.ref_name }}-android-arm64.apk` (smaller per-ABI build; armv7 and x86_64 builds also attached)
             - **Windows**: `solo-vpn-${{ github.ref_name }}-windows.zip`
             - **macOS**: `solo-vpn-${{ github.ref_name }}-macos.zip` (if present)
             - `SHA256SUMS` — verify downloads with `sha256sum -c SHA256SUMS`
