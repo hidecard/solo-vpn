@@ -47,6 +47,9 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // MainApplication initializes MMKV for flutter_sing_box; version must
+    // match the mmkv Dart package in pubspec.lock (2.5.0).
+    implementation("com.tencent:mmkv:2.5.0")
 }
 
 flutter {
