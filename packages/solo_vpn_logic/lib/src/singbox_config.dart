@@ -54,7 +54,10 @@ Map<String, Object?> nodeOutbound(ProxyNode node, {String tag = 'node'}) {
       'enabled': true,
       if (node.sni != null) 'server_name': node.sni,
       if (node.insecure) 'insecure': true,
-      if (node.alpn.isNotEmpty) 'alpn': node.alpn,
+      // WS needs HTTP/1.1: without ALPN Cloudflare negotiates h2
+      // and the WebSocket upgrade is reset by the edge.
+      if (node.alpn.isNotEmpty || node.transport == 'ws')
+        'alpn': node.alpn.isNotEmpty ? node.alpn : ['http/1.1'],
       if (node.fingerprint != null)
         'utls': {'enabled': true, 'fingerprint': node.fingerprint},
       if (node.realityPublicKey != null)

@@ -185,10 +185,14 @@ proxy-groups:
             'server': 'cf.example.com',
             'server_port': 443,
             'uuid': uuid,
-            'tls': {'enabled': true, 'server_name': 'cf.example.com'},
+            'tls': {
+              'enabled': true,
+              'server_name': 'cf.example.com',
+              'alpn': ['http/1.1'],
+            },
             'transport': {
               'type': 'ws',
-              'path': '/ws?ed=2048',
+              'path': '/ws',
               'headers': {'Host': 'cf.example.com'},
             },
           },
@@ -199,7 +203,7 @@ proxy-groups:
       expect(r.format, SubscriptionFormat.singBoxJson);
       expect(r.nodes, hasLength(1));
       expect(r.nodes.single.name, 'A');
-      expect(r.nodes.single.path, '/ws?ed=2048');
+      expect(r.nodes.single.path, '/ws');
     });
 
     test('unknown body', () {
@@ -233,7 +237,7 @@ proxy-groups:
       expect(node['type'], 'vless');
       expect(node['uuid'], uuid);
       expect((node['tls'] as Map)['server_name'], 'cf.example.com');
-      expect((node['transport'] as Map)['path'], '/ws?ed=2048');
+      expect((node['transport'] as Map)['path'], '/ws');
       final inbounds = cfg['inbounds'] as List;
       expect((inbounds.first as Map)['auto_route'], isTrue);
       expect((inbounds.first as Map)['strict_route'], isTrue);
