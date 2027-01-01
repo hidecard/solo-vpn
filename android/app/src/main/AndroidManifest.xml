@@ -6,7 +6,7 @@
          host declarations here; verify merged manifest on first device build. -->
     <application
         android:label="Solo VPN"
-        android:name="${applicationName}"
+        android:name=".MainApplication"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

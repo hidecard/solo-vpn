@@ -36,7 +36,17 @@ class SingBoxVpnCore implements VpnCore {
       return;
     }
     try {
-      await _plugin.init();
+      // Retry while the Activity binding attaches (NO_ACTIVITY race).
+      for (var attempt = 0; ; attempt++) {
+        try {
+          await _plugin.init();
+          break;
+        } catch (e) {
+          if (!'$e'.contains('NO_ACTIVITY') || attempt >= 20) rethrow;
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+        }
+      }
+      _initError = null;
       final kernelError = _plugin.kernelFilesError;
       if (kernelError != null && kernelError.isNotEmpty) {
         _initError = kernelError;

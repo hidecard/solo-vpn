@@ -12,14 +12,12 @@ import 'ui/subscriptions_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final core = SingBoxVpnCore();
-  try {
-    await core.init();
-  } catch (_) {
-    // Core-not-ready state is surfaced in the UI; the app still opens.
-  }
   final state = AppState(core);
   await state.load();
   runApp(SoloVpnApp(state: state));
+  // Init after runApp: flutter_sing_box init needs the Android Activity
+  // binding, which is not ready during main() (NO_ACTIVITY on device).
+  core.init();
 }
 
 class SoloVpnApp extends StatelessWidget {
