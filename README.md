@@ -25,7 +25,7 @@ Solo VPN is free and open source (GPL-3.0), built for personal use. There is no 
 
 The app speaks Burmese by default (English included) and follows your system light/dark theme.
 
-> **Screenshots:** coming after the first real-device test — no mockups, only real screens will be shown here.
+> **Screenshots:** coming after the first real-device test — no mockups, only real screens will be shown here. **Status (v0.1.12):** real-device traffic is not proven yet — see Honest limits.
 
 ---
 
